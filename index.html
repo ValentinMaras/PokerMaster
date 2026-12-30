@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<title>PokerMaster</title>
+<meta name="description" content="Texas Hold'em lernen: Lektionen, Starthände, Outs und Pot Odds und ein Tisch mit fünf Computergegnern.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#4a1f1a">
+<link rel="icon" type="image/png" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="PokerMaster">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<style>
+@font-face{font-family:Barlow;font-weight:400;font-display:swap;src:url(fonts/barlow-400.woff2) format("woff2")}@font-face{font-family:Barlow;font-weight:500;font-display:swap;src:url(fonts/barlow-500.woff2) format("woff2")}@font-face{font-family:Barlow;font-weight:600;font-display:swap;src:url(fonts/barlow-600.woff2) format("woff2")}@font-face{font-family:Barlow;font-weight:700;font-display:swap;src:url(fonts/barlow-700.woff2) format("woff2")}
+:root{color-scheme:light dark;--felt:#14643f;--felt2:#0c4a2d;--rail:#4a1f1a;--cream:#fff8ea;--gold:#f2c14e;--red:#c8202f;
+--bg:light-dark(#fffaf0,#17110f);--ink:light-dark(#231512,#f6ecdd);--mute:light-dark(#6d5750,#bba79b);--line:light-dark(#e4d5c2,#40302a);--soft:light-dark(#f4e8d6,#2a1f1b);--act:light-dark(#a81826,#ef6a6d);--on:light-dark(#fff,#240a0a);--good:light-dark(#1b6b3f,#7ed3a0);--mid:light-dark(#855600,#f2c14e);--bad:light-dark(#a81826,#ff938e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;overflow:hidden;background:var(--bg);color:var(--ink);font:400 17px/1.4 Barlow,"Arial Narrow",Arial,sans-serif}
+button,select{font-family:inherit;font-weight:600;font-size:17px;line-height:1.15;color:inherit;min-height:44px;border-radius:8px;cursor:pointer}
+h2,p{margin:0}h2{font-weight:700;font-size:21px;line-height:1.15}:focus-visible{outline:3px solid var(--gold);outline-offset:2px}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+#app{height:100dvh;display:flex;flex-direction:column}
+#stage{position:sticky;top:0;z-index:1;flex:1 1 54%;min-height:210px;background:var(--rail);color:var(--cream);display:flex;flex-direction:column;padding:0 8px 8px}
+nav{flex:none;display:flex;justify-content:space-between;max-width:520px;width:100%;margin:0 auto}
+nav button{background:none;border:0;border-bottom:3px solid transparent;border-radius:0;padding:0 8px;color:#e9cfc0}nav button[aria-current=page]{color:#fff;border-color:var(--gold)}
+#felt{position:relative;flex:1;min-height:0;border-radius:18px;background:radial-gradient(ellipse at 50% 38%,#1c7a4e,var(--felt) 55%,var(--felt2));box-shadow:inset 0 0 0 3px #7a3a2c,inset 0 4px 14px #0007;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:12px}
+#panel{flex:0 1 auto;max-height:66%;overflow:auto;width:100%;max-width:640px;margin:0 auto;padding:12px 14px 14px;display:flex;flex-direction:column;gap:10px}
+section{display:contents}section[hidden]{display:none!important}
+.msg{display:flex;flex-direction:column;gap:4px}.msg p{line-height:1.35}.g2{color:var(--good)}.g1{color:var(--mid)}.g0{color:var(--bad)}.mute{color:var(--mute);font-size:15px}
+.row{display:flex;gap:8px}.row>*{flex:1 1 0}.btn{background:var(--bg);border:1.5px solid var(--act);color:var(--act);padding:4px 8px}.btn.p{background:var(--act);color:var(--on)}.btn:disabled{opacity:.4;cursor:default}
+.ans{display:grid;gap:8px}.ans.q{grid-template-columns:repeat(auto-fit,minmax(76px,1fr))}.ans button{background:var(--soft);border:1.5px solid var(--line);padding:6px 10px}.ans button.ok{background:var(--good);color:var(--bg);border-color:var(--good)}.ans button.no{border-color:var(--bad);color:var(--bad)}.ans button:disabled{cursor:default}
+.seg{display:flex;border:1.5px solid var(--line);border-radius:8px;overflow:hidden;flex:none}.seg button{flex:1 1 0;border:0;border-radius:0;background:none;padding:0 4px;font-size:15px}.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.st{display:flex;justify-content:space-between;color:var(--mute);font-size:15px;font-variant-numeric:tabular-nums}
+.c{--w:52px;flex:none;position:relative;width:var(--w);height:calc(var(--w)*1.4);border-radius:calc(var(--w)*.12);background:#fffdf7;color:#17120f;box-shadow:0 2px 4px #0006;display:block;font-weight:700;font-size:calc(var(--w)*.5);line-height:1}
+.c b{position:absolute;left:9%;top:6%;letter-spacing:-.05em}.c svg{position:absolute;right:9%;bottom:7%;width:52%;height:auto;fill:currentColor}
+.s1{color:#c8202f}.s2{color:#c8202f}.vier .s2{color:#1b5fc0}.vier .s3{color:#187a3c}
+.c.x{background:repeating-linear-gradient(45deg,#a81826 0 4px,#8d1220 4px 8px);border:calc(var(--w)*.07) solid #fffdf7}.c.leer{background:#0002;box-shadow:inset 0 0 0 1.5px #fff3}.c.dim{opacity:.5}.c.win{box-shadow:0 0 0 3px var(--gold),0 2px 5px #0007}
+.cs{display:flex;gap:5px;justify-content:center;flex-wrap:wrap}.grp{text-align:center}.grp>span{display:block;font-size:15px;margin-bottom:4px;font-weight:500}.pair{display:flex;gap:12px 34px;flex-wrap:wrap;justify-content:center}
+.big{font-weight:700;font-size:40px;line-height:1.05;text-align:center}.big small{display:block;font-size:17px;font-weight:500}.pots{display:flex;gap:36px;align-items:flex-end}
+.chips{display:block;margin:0 auto 6px;width:62px}
+#liste{display:grid;grid-template-columns:auto auto;gap:4px 14px;align-items:center;font-weight:600;font-size:16px;line-height:1.1}#liste .cs{flex-wrap:nowrap;gap:3px;justify-content:start}#liste .c{--w:26px}
+.oval{position:relative;width:min(100%,430px);height:100%;max-height:300px}.oval::before{content:"";position:absolute;inset:15% 12%;border:2px solid #ffffff38;border-radius:50%}.oval i{position:absolute;transform:translate(-50%,-50%);font-style:normal;font-weight:700;width:58px;height:58px;border-radius:50%;background:#0a3b24;color:#dcefe2;display:grid;place-items:center;border:2px solid #ffffff40}.oval i.an{background:var(--gold);color:#2a1405;border-color:#fff}
+.oval .in{position:absolute;inset:30% 24%;display:grid;place-items:center;text-align:center;font-weight:500}
+.rg{display:grid;grid-template-columns:repeat(13,1fr);gap:1.5px;height:100%;max-height:min(100%,560px);aspect-ratio:1;max-width:100%}.rg i{font-style:normal;font-weight:600;font-size:clamp(9px,3.1cqmin,15px);line-height:1;display:grid;place-items:center;background:#0a3b24;color:#b9d8c5;border-radius:2px;overflow:hidden}.rg i.r{background:#d2303c;color:#fff}.rg i.c1{background:var(--gold);color:#2a1405}.rg i.me{outline:3px solid #fff;z-index:1}
+.leg{position:absolute}
+.rgw{flex:1;min-height:0;width:100%;display:flex;justify-content:center;align-items:center;container-type:size}.rgw .rg{width:min(100cqw,100cqh);height:min(100cqw,100cqh)}.lg{display:flex;gap:14px;font-size:15px;font-weight:500}.lg b{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}.lg .f{background:#0a3b24}#dR .lg .f{background:var(--soft);outline:1px solid var(--line)}
+</style>
+<div id="app">
+<div id="stage"><nav aria-label="Bereiche"><button data-tab="lernen">Lernen</button><button data-tab="start">Starthände</button><button data-tab="odds">Odds</button><button data-tab="tisch">Tisch</button></nav><div id="felt"></div></div>
+<main id="panel">
+<section id="lernen"><div class="seg" id="lSeg"><button data-m="kurs">Lektionen</button><button data-m="duell">Welche Hand gewinnt?</button></div><div class="msg" id="lMsg" aria-live="polite"></div><div class="ans" id="lAns"></div><div class="row" id="lNav"><button class="btn" id="lList">Übersicht</button><button class="btn" id="lBack">Zurück</button><button class="btn p" id="lNext">Weiter</button></div><div class="st" id="lSt"></div></section>
+<section id="start" hidden><div class="seg" id="sSeg"><button data-m="open">Als Erster</button><button data-m="vs">Nach Erhöhung</button><button data-m="all">Gemischt</button></div><div class="msg" id="sMsg" aria-live="polite"></div><div class="ans q" id="sAns"></div><div class="row" id="sNav"><button class="btn" id="sTab">Tabellen</button><button class="btn p" id="sNext">Nächste Hand</button></div><div class="st" id="sSt"></div></section>
+<section id="odds" hidden><div class="seg" id="oSeg"><button data-m="outs">Outs</button><button data-m="preis">Pot Odds</button><button data-m="call">Call oder Fold</button></div><div class="msg" id="oMsg" aria-live="polite"></div><div class="ans q" id="oAns"></div><div class="row" id="oNav"><button class="btn p" id="oNext">Nächste Aufgabe</button></div><div class="st" id="oSt"></div></section>
+<section id="tisch" hidden><div class="msg" id="tMsg" aria-live="polite"></div><div id="tBet"><div class="seg" id="tPre"></div><input type="range" id="tRng" aria-label="Höhe des Einsatzes"></div><div class="row" id="tAct"><button class="btn" id="aF">Passen</button><button class="btn" id="aC">Check</button><button class="btn p" id="aR">Setzen</button></div><div class="row" id="tNav"><button class="btn" id="tRev">Auswertung</button><button class="btn p" id="tNew">Nächste Hand</button></div><div class="row" id="tSub"><button class="btn" id="tHint">Tipp</button><button class="btn" id="tSkip">Schnell zu Ende</button><button class="btn" id="tOpt">Tisch und Statistik</button></div></section>
+</main></div>
+<style>
+#tBet{display:flex;flex-direction:column;gap:4px}#tRng{width:100%;height:32px;margin:0;accent-color:var(--act)}
+.tbl{position:absolute;inset:0}.seat{position:absolute;transform:translate(-50%,-50%);width:92px;text-align:center;font-size:14px;line-height:1.15}.seat .cs{flex-wrap:nowrap;gap:2px;margin-bottom:-7px;min-height:39px}.seat .c{--w:28px}
+.plate{position:relative;white-space:nowrap;background:#26100d;border:1.5px solid #ffffff2e;border-radius:8px;padding:3px 4px;font-weight:600}.plate span{display:block;font-weight:500;font-variant-numeric:tabular-nums;color:#f3d9b8}.seat.on .plate{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold)}.seat.out{opacity:.5}.seat.won .plate{background:var(--gold);color:#2a1405}.seat.won .plate span{color:#2a1405}
+.say{display:block;min-height:17px;font-weight:600;font-size:14px;color:#ffe6a8;white-space:nowrap}.btnd{position:absolute;right:-9px;top:-9px;width:21px;height:21px;border-radius:50%;background:#fff;color:#231512;font-size:13px;line-height:21px;font-weight:700}
+.seat.me{width:150px}.seat.me .c{--w:54px}.seat.me .cs{min-height:76px;gap:4px}
+.wette{position:absolute;transform:translate(-50%,-50%);background:#0007;border-radius:12px;padding:1px 9px 1px 4px;font-weight:600;font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}.wette::before{content:"";display:inline-block;width:13px;height:13px;border-radius:50%;background:var(--gold);border:3px dashed #a81826;vertical-align:-2px;margin-right:4px}
+.mitte{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);text-align:center;font-weight:600;white-space:nowrap}.mitte .cs{flex-wrap:nowrap;gap:4px;margin-top:5px}.mitte .c{--w:clamp(34px,10vmin,48px)}
+dialog{border:0;border-radius:14px 14px 0 0;padding:16px;width:min(100%,560px);max-width:none;max-height:92dvh;margin:auto auto 0;background:var(--bg);color:var(--ink);overflow:auto}dialog::backdrop{background:#1a0a08b0}dialog[open]{display:flex;flex-direction:column;gap:12px}dialog header{display:flex;justify-content:space-between;align-items:center;gap:12px}dialog header .btn{flex:none;padding:0 16px}
+.list{list-style:none;margin:0;padding:0}.list li{border-bottom:1px solid var(--line)}.list li:last-child{border:0}.list button{width:100%;background:none;border:0;border-radius:0;text-align:left;display:flex;justify-content:space-between;gap:10px;align-items:center;padding:8px 2px}.list small{font-weight:500;font-size:14px;color:var(--mute);flex:none}.list small.ok{color:var(--good)}#rL li{padding:10px 0}#rL b{display:block}
+label{font-size:15px;color:var(--mute)}select{display:block;width:100%;margin-top:4px;background:var(--bg);border:1.5px solid var(--line);color:var(--ink);padding:0 10px}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.nums{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;font-size:15px;color:var(--mute);line-height:1.2}.nums b{display:block;font-size:28px;line-height:1.1;color:var(--ink);font-variant-numeric:tabular-nums}
+#dR .rgw{container-type:normal;width:100%}#dR .rg{width:100%;height:auto;max-height:none}#dR .rg i{background:var(--soft);color:var(--mute)}#dR .rg i.r{background:#d2303c;color:#fff}#dR .rg i.c1{background:var(--gold);color:#2a1405}#dR .rg i{font-size:clamp(10px,2.700vw,14px)}
+@media(min-width:700px){dialog{margin:auto;border-radius:14px}}
+@media(min-width:860px),(orientation:landscape) and (max-height:500px){#app{flex-direction:row}#stage{flex:1 1 60%;padding:0 12px 12px}#panel{flex:0 0 38%;max-width:440px;max-height:none;justify-content:center;padding:20px}.c{--w:64px}.seat{width:112px;font-size:15px}.seat .c{--w:34px}.seat .cs{min-height:48px}.seat.me .c{--w:66px}.seat.me .cs{min-height:92px}.mitte .c{--w:58px}#liste .c{--w:32px}}
+@media(orientation:landscape) and (max-height:500px){#panel{padding:8px 12px;justify-content:flex-start}.c{--w:44px}.seat .c{--w:24px}.seat .cs{min-height:33px}.seat.me .c{--w:38px}.seat.me .cs{min-height:53px}.mitte .c{--w:34px}#felt{gap:6px}#liste .c{--w:20px}#liste{gap:2px 10px;font-size:14px}}
+@media(max-height:700px) and (orientation:portrait){#tBet{flex-direction:row;gap:12px}#tPre{flex:1.500 1 0}#tRng{flex:1 1 0;height:44px}#tMsg h2{font-size:19px}#tMsg p{font-size:16px}.seat .c{--w:22px}.seat .cs{min-height:30px}.seat .plate{padding:1px 4px}.seat .say{font-size:13px;min-height:15px}.seat{width:84px;font-size:13px}.c{--w:44px}.seat.me .c{--w:40px}.seat.me .cs{min-height:56px}.mitte .c{--w:31px}#liste .c{--w:18px}#liste{gap:1px 12px;font-size:14px}#panel{gap:8px;padding:10px 12px}.big{font-size:32px}}
+</style>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="f0" viewBox="0 0 32 32"><path d="M16 2C12 9 3 13 3 20c0 4 3 6.500 6.500 6.500 2.300 0 4-1 5.200-2.700-.2 2.500-1.200 4.500-3 6.200h8.600c-1.800-1.700-2.800-3.700-3-6.200 1.200 1.700 2.900 2.700 5.200 2.700C26 26.500 29 24 29 20 29 13 20 9 16 2z"/></symbol>
+<symbol id="f1" viewBox="0 0 32 32"><path d="M16 29C12 23 2 18 2 10.500 2 6 5.300 3 9 3c3 0 5.700 1.800 7 5 1.300-3.200 4-5 7-5 3.700 0 7 3 7 7.500C30 18 20 23 16 29z"/></symbol>
+<symbol id="f2" viewBox="0 0 32 32"><path d="M16 2c3 5 7 10 11 14-4 4-8 9-11 14-3-5-7-10-11-14C9 12 13 7 16 2z"/></symbol>
+<symbol id="f3" viewBox="0 0 32 32"><path d="M16 2a6.500 6.500 0 0 0-5.300 10.300A6.500 6.500 0 1 0 14.700 22c-.2 3-1.200 5.500-3 8h8.600c-1.800-2.500-2.800-5-3-8a6.500 6.500 0 1 0 4-9.700A6.500 6.500 0 0 0 16 2z"/></symbol>
+<symbol id="stapel" viewBox="0 0 62 46"><g stroke="#fff8ea" stroke-width="1.500"><g fill="#c8202f"><ellipse cx="20" cy="38" rx="17" ry="6"/><ellipse cx="20" cy="32" rx="17" ry="6"/><ellipse cx="20" cy="26" rx="17" ry="6"/></g><g fill="#f2c14e"><ellipse cx="20" cy="20" rx="17" ry="6"/><ellipse cx="20" cy="14" rx="17" ry="6"/></g><g fill="#26100d"><ellipse cx="44" cy="39" rx="17" ry="6"/><ellipse cx="44" cy="33" rx="17" ry="6"/></g><ellipse cx="44" cy="27" rx="17" ry="6" fill="#c8202f"/></g></symbol></defs></svg>
+<dialog id="dL" aria-labelledby="dLh"><header><h2 id="dLh">Lektionen</h2><button class="btn" data-x>Schließen</button></header><ul class="list" id="kL"></ul></dialog>
+<dialog id="dR" aria-labelledby="dRh"><header><h2 id="dRh">Starthände</h2><button class="btn" data-x>Schließen</button></header><label>Situation<select id="rSel"></select></label><div class="rgw" id="rG"></div><div class="lg" id="rLg"></div><p class="mute">Richtwerte für sechs Spieler mit rund 100 Big Blinds, keine exakte Lösung. Oben rechts stehen Hände in gleicher Farbe (s), unten links verschiedene Farben (o). T ist die Zehn.</p></dialog>
+<dialog id="dA" aria-labelledby="dAh"><header><h2 id="dAh">Auswertung</h2><button class="btn" data-x>Schließen</button></header><ul class="list" id="rL"></ul><p class="mute">Der Trainer schätzt die Karten der Gegner nur aus ihren sichtbaren Aktionen. Knappe Fälle können auch anders richtig sein.</p></dialog>
+<dialog id="dO" aria-labelledby="dOh"><header><h2 id="dOh">Tisch und Statistik</h2><button class="btn" data-x>Fertig</button></header><div class="nums" id="oN"></div><div class="two"><label>Gegner<select id="oG"><option value="leicht">Leicht</option><option value="mix">Gemischt</option><option value="hart">Schwer</option></select></label><label>Tempo<select id="oT"><option value="900">Ruhig</option><option value="450">Normal</option><option value="120">Schnell</option></select></label><label>Farben der Karten<select id="oV"><option value="0">Rot und Schwarz</option><option value="1">Vier Farben</option></select></label><label>Art der Gegner<select id="oS"><option value="1">Anzeigen</option><option value="0">Verbergen</option></select></label></div><ul class="list" id="oL"></ul><button class="btn" id="oReset">Stapel auf 2.000 zurücksetzen</button><p class="mute">Gespielt wird mit Spielchips. Dein Stand liegt in diesem Browser. Version 0.1.0</p></dialog>
+<script src="engine.js"></script><script src="kurs.js"></script>
+<script>
+{
+const $ = i => document.getElementById(i), P = Poker, wait = ms => new Promise(r => setTimeout(r, ms)), nf = x => Math.round(x).toLocaleString('de-DE'), pc = x => (x * 100).toLocaleString('de-DE', { maximumFractionDigits: 1 }) + ' %';
+let S = { tab: 'lernen', kurs: {}, les: null, lm: 'kurs', sm: 'open', om: 'outs', st: {}, stk: null, btn: 5, buy: 0, hands: 0, g: [0, 0, 0], opp: 'leicht', tempo: 450, vier: 0, art: 1 };
+try { S = { ...S, ...JSON.parse(localStorage.getItem('poker') || '{}') }; } catch {}
+const save = () => { try { localStorage.setItem('poker', JSON.stringify(S)); } catch {} };
+const FN = ['Pik', 'Herz', 'Karo', 'Kreuz'], RN = r => r === 8 ? '10' : P.R[r];
+const C = (c, k = '') => c == null ? `<span class="c leer ${k}"></span>` : c < 0 ? `<span class="c x ${k}"></span>` : `<span class="c s${c & 3} ${k}" role="img" aria-label="${FN[c & 3]} ${P.SG[c >> 2]}"><b>${RN(c >> 2)}</b><svg viewBox="0 0 32 32"><use href="#f${c & 3}"/></svg></span>`;
+const Cs = (a, f = () => '') => `<div class="cs">${a.map(c => C(c, f(c))).join('')}</div>`, grp = (n, a, f) => `<div class="grp"><span>${n}</span>${Cs(a, f)}</div>`;
+const felt = h => { $('felt').innerHTML = h; }, msg = (id, h, t, g = '') => { $(id).innerHTML = `<h2 class="${g}"></h2><p></p>`; $(id).firstChild.textContent = h; $(id).lastChild.textContent = t; };
+const OV = { UTG: [21, 16], HJ: [79, 16], CO: [92, 50], BTN: [73, 85], SB: [27, 85], BB: [8, 50] };
+const oval = (an, t = '') => `<div class="oval">${P.POS.map(p => `<i class="${an.includes(p) ? 'an' : ''}" style="left:${OV[p][0]}%;top:${OV[p][1]}%">${p}</i>`).join('')}<div class="in">${t}</div></div>`;
+const potV = (p, b, bt = 'Einsatz des Gegners') => `<div class="pots"><div class="big"><svg class="chips" viewBox="0 0 62 46"><use href="#stapel"/></svg>${nf(p)}<small>im Pot</small></div>${b ? `<div class="big">${nf(b)}<small>${bt}</small></div>` : ''}</div>`;
+const grid = (ch, me) => { let h = ''; for (let i = 0; i < 13; i++) for (let j = 0; j < 13; j++) { const k = P.gridKey(i, j), a = P.chartAct(ch, k); h += `<i class="${a === 'r' ? 'r' : a === 'c' ? 'c1' : ''}${k === me ? ' me' : ''}">${k}</i>`; } return `<div class="rg" role="img" aria-label="Tabelle der Starthände">${h}</div>`; };
+const leg = ch => `<span><b style="background:#d2303c"></b>Erhöhen</span>${P.CH[ch].c ? '<span><b style="background:var(--gold)"></b>Mitgehen</span>' : ''}<span><b class="f"></b>Passen</span>`;
+const LISTE = [['Royal Flush', 'As Ks Qs Js Ts'], ['Straight Flush', '9h 8h 7h 6h 5h'], ['Vierling', 'Qs Qh Qd Qc 4s'], ['Full House', 'Ts Th Td 6c 6h'], ['Flush', 'Ad Jd 8d 5d 3d'], ['Straße', '9s 8d 7c 6h 5s'], ['Drilling', '7s 7h 7d Kc 2h'], ['Zwei Paare', 'Js Jd 4c 4h As'], ['Ein Paar', 'Ks Kd 9c 5h 3s'], ['Höchste Karte', 'Ah Js 8d 6c 2h']];
+const vis = v => v.k === 'karten' ? (v.g.length > 2 && v.g[0][0] === 'Board' ? grp(v.g[0][0], P.cards(v.g[0][1])) + `<div class="pair">${v.g.slice(1).map(g => grp(g[0], P.cards(g[1]))).join('')}</div>` : `<div class="pair">${v.g.map(g => grp(g[0], P.cards(g[1]))).join('')}</div>`) : v.k === 'sitze' ? oval(v.an) : v.k === 'pot' ? potV(v.p, v.b, 'neuer Einsatz') : v.k === 'range' ? `<div class="rgw">${grid(v.ch)}</div>` : `<div id="liste">${LISTE.map(([n, c]) => `<span>${n}</span>${Cs(P.cards(c))}`).join('')}</div>`;
+// Antwortknöpfe: genau eine Antwort, danach wird die richtige markiert
+const ask = (id, a, r, done) => { const el = $(id); el.innerHTML = a.map((x, i) => `<button data-i="${i}">${x}</button>`).join(''); el.hidden = false; el.onclick = e => { const b = e.target.closest('button'); if (!b || b.disabled) return; const i = +b.dataset.i; for (const x of el.children) { x.disabled = true; if (+x.dataset.i === r) x.className = 'ok'; } if (i !== r) b.className = 'no'; done(i === r, i); }; };
+const score = (k, ok) => { const s = S.st[k] ||= { n: 0, ok: 0, s: 0, b: 0 }; s.n++; if (ok) { s.ok++; s.s++; s.b = Math.max(s.b, s.s); } else s.s = 0; save(); };
+const drawSt = (id, k) => { const s = S.st[k]; $(id).innerHTML = s?.n ? `<span>${s.ok} von ${s.n} richtig</span><span>Serie ${s.s}, beste ${s.b}</span>` : '<span>Noch keine Aufgabe gelöst</span>'; };
+const seg = (id, v) => { for (const b of $(id).children) b.setAttribute('aria-pressed', b.dataset.m === v); };
+
+// ---------- Lernen ----------
+let step = 0;
+const firstOpen = () => { const i = KURS.findIndex((_, i) => !S.kurs[i]); return i < 0 ? 0 : i; };
+function lesson() {
+  const L = KURS[S.les ??= firstOpen()], s = L.s[step]; $('lSeg').hidden = false; felt(vis(s.v)); msg('lMsg', s.h, s.t); $('lNav').hidden = false; $('lList').hidden = false; $('lBack').hidden = false; $('lBack').disabled = !step;
+  const last = step === L.s.length - 1; $('lNext').textContent = last ? S.les < KURS.length - 1 ? 'Nächste Lektion' : 'Zum Quiz' : 'Weiter'; $('lNext').disabled = !!s.q; $('lSt').innerHTML = `<span>Lektion ${S.les + 1} von ${KURS.length}: ${L.n}</span><span>${step + 1}/${L.s.length}</span>`;
+  $('lAns').innerHTML = ''; $('lAns').hidden = !s.q; $('lAns').className = 'ans' + (s.q && s.q.a.every(x => x.length < 13) ? ' q' : '');
+  if (s.q) { $('lMsg').insertAdjacentHTML('beforeend', '<p><b></b></p>'); $('lMsg').lastChild.firstChild.textContent = s.q.f; $('lNav').hidden = true; $('lSeg').hidden = matchMedia('(max-height:800px)').matches; ask('lAns', s.q.a, s.q.r, ok => { $('lNav').hidden = false; $('lSeg').hidden = false; if (matchMedia('(max-height:800px)').matches) for (const x of $('lAns').children) x.hidden = !x.className; msg('lMsg', ok ? 'Richtig' : 'Nicht ganz', s.q.e, ok ? 'g2' : 'g0'); $('lNext').disabled = false; $('lNext').focus({ preventScroll: true }); }); }
+}
+function duell() {
+  $('lSeg').hidden = false;
+  const t = P.duel(), n = [P.handName(t.va), P.handName(t.vb)]; const show = f => felt(grp('Board', t.board, f) + `<div class="pair">${grp('Hand A', t.a, f)}${grp('Hand B', t.b, f)}</div>`); show();
+  msg('lMsg', 'Welche Hand gewinnt?', 'Es zählen die besten fünf aus sieben Karten.'); $('lNav').hidden = true; $('lAns').className = 'ans q'; drawSt('lSt', 'duell');
+  ask('lAns', ['Hand A', 'Hand B', 'Geteilt'], t.w, ok => { score('duell', ok); const b = new Set(P.best5([...(t.w === 1 ? t.b : t.a), ...t.board])); show(c => b.has(c) ? 'win' : 'dim'); const same = P.catOf(t.va) === P.catOf(t.vb); msg('lMsg', ok ? 'Richtig' : 'Leider nein', `A: ${n[0]}. B: ${n[1]}. ` + (t.w === 2 ? 'Beide besten fünf Karten sind gleich viel wert.' : n[0] === n[1] ? 'Gleiche Hand, hier entscheiden die Beikarten (Kicker).' : same ? 'Gleiche Art von Hand, die höheren Karten gewinnen.' : `${P.CAT[P.catOf(Math.max(t.va, t.vb))]} schlägt ${P.CAT[P.catOf(Math.min(t.va, t.vb))]}.`), ok ? 'g2' : 'g0'); $('lNav').hidden = false; $('lList').hidden = $('lBack').hidden = true; $('lNext').textContent = 'Nächste Hände'; $('lNext').disabled = false; $('lAns').hidden = true; drawSt('lSt', 'duell'); });
+}
+const lernen = () => { seg('lSeg', S.lm); S.lm === 'kurs' ? lesson() : duell(); };
+$('lSeg').onclick = e => { const m = e.target.dataset.m; if (m) { S.lm = m; save(); lernen(); } };
+$('lBack').onclick = () => { step--; lesson(); };
+$('lNext').onclick = () => { if (S.lm === 'duell') return duell(); if (step < KURS[S.les].s.length - 1) step++; else { S.kurs[S.les] = 1; step = 0; if (S.les < KURS.length - 1) S.les++; else S.lm = 'duell'; save(); return lernen(); } lesson(); };
+$('lList').onclick = () => { $('kL').innerHTML = KURS.map((l, i) => `<li><button data-i="${i}"><span>${i + 1}. ${l.n}</span><small class="${S.kurs[i] ? 'ok' : ''}">${S.kurs[i] ? 'Geschafft' : l.s.length + ' Schritte'}</small></button></li>`).join(''); $('dL').showModal(); };
+$('kL').onclick = e => { const b = e.target.closest('button'); if (b) { S.les = +b.dataset.i; step = 0; save(); $('dL').close(); lesson(); } };
+
+// ---------- Starthände ----------
+const SIT = { UTG: ['UTG, du bist zuerst dran', ['UTG'], 'Du sitzt UTG und bist als Erster dran.'], HJ: ['Hijack, vor dir gepasst', ['HJ'], 'Du sitzt im Hijack, vor dir wurde gepasst.'], CO: ['Cutoff, vor dir gepasst', ['CO'], 'Du sitzt im Cutoff, vor dir haben alle gepasst.'], BTN: ['Button, vor dir gepasst', ['BTN'], 'Du sitzt am Button, vor dir haben alle gepasst.'], SB: ['Small Blind, vor dir gepasst', ['SB'], 'Du sitzt im Small Blind, nur der Big Blind ist noch übrig.'],
+  vsE: ['Button gegen frühe Erhöhung', ['BTN'], 'Du sitzt am Button. UTG hat auf 2,5 BB erhöht, die anderen haben gepasst.', 'UTG'], vsL: ['Button gegen späte Erhöhung', ['BTN'], 'Du sitzt am Button. Der Cutoff hat auf 2,5 BB erhöht.', 'CO'], bbE: ['Big Blind gegen frühe Erhöhung', ['BB'], 'Du sitzt im Big Blind. UTG hat auf 2,5 BB erhöht, die anderen haben gepasst.', 'UTG'], bbL: ['Big Blind gegen späte Erhöhung', ['BB'], 'Du sitzt im Big Blind. Der Button hat auf 2,5 BB erhöht, der Small Blind hat gepasst.', 'BTN'] };
+const OPEN = ['UTG', 'HJ', 'CO', 'BTN', 'SB'], VS = ['vsE', 'vsL', 'bbE', 'bbL'], AN = { r: 'Erhöhen', c: 'Mitgehen', f: 'Passen' }; let lastCh = 'CO';
+function start() {
+  seg('sSeg', S.sm); const t = P.startTask(S.sm === 'open' ? OPEN : S.sm === 'vs' ? VS : [...OPEN, ...VS]), s = SIT[t.ch], vs = s[3]; lastCh = t.ch;
+  felt(oval(s[1], Cs(t.hole)).replace(new RegExp(`>${vs || '#'}<`), ` title="hat erhöht">${vs}<small style="position:absolute;top:100%;white-space:nowrap;font-size:14px">erhöht</small><`));
+  msg('sMsg', `Du hast ${t.k}`, s[2] + (vs ? '' : ' Erhöhst du oder passt du?')); $('sNav').hidden = true; drawSt('sSt', 'start'); const o = vs ? ['f', 'c', 'r'] : ['f', 'r']; $('sAns').hidden = false;
+  ask('sAns', o.map(x => AN[x]), o.indexOf(t.act), (ok, i) => {
+    const gr = !ok && P.border(t.ch, t.k, o[i]); score('start', ok); felt(`<div class="rgw">${grid(t.ch, t.k)}</div><div class="lg">${leg(t.ch)}</div>`);
+    msg('sMsg', ok ? 'Richtig' : gr ? `Knapp: ${AN[t.act]} ist der Richtwert` : `Besser: ${AN[t.act]}`, (gr ? `${t.k} liegt genau an der Grenze, der Unterschied ist klein. ` : '') + (vs ? `Hier spielst du nur rund ${Math.round(P.CH[t.ch].pct)} % deiner Hände weiter.` : `Von diesem Platz eröffnest du rund ${Math.round(P.CH[t.ch].pct)} % deiner Hände.`), ok ? 'g2' : gr ? 'g1' : 'g0'); $('sAns').hidden = true; $('sNav').hidden = false; drawSt('sSt', 'start');
+  });
+}
+$('sSeg').onclick = e => { const m = e.target.dataset.m; if (m) { S.sm = m; save(); start(); } }; $('sNext').onclick = start;
+$('rSel').innerHTML = [...OPEN, ...VS].map(c => `<option value="${c}">${SIT[c][0]}</option>`).join(''); const rng = () => { const c = $('rSel').value; $('rG').innerHTML = grid(c); $('rLg').innerHTML = leg(c); }; $('rSel').onchange = rng; $('sTab').onclick = () => { $('rSel').value = lastCh; rng(); $('dR').showModal(); };
+
+// ---------- Outs und Pot Odds ----------
+const opts = (r, all) => { const s = new Set([r]); for (const x of P.shuffle(all.slice())) if (s.size < 4) s.add(x); return [...s].sort((a, b) => a - b); };
+const outTxt = t => [t.fl ? `9 Karten machen den Flush` : '', t.st ? `${t.st} ${t.fl ? 'weitere ' : ''}Karten machen die Straße` : ''].filter(Boolean).join(', ');
+const outV = t => `<div class="grp"><span>Deine ${t.outs.length} Outs</span><div class="cs" style="--k:1">${t.outs.slice().sort((a, b) => (a & 3) - (b & 3) || b - a).map(c => C(c).replace('class="c', 'style="--w:36px" class="c')).join('')}</div></div>`;
+const oEnd = (ok, h, t) => { score(S.om, ok); msg('oMsg', h, t, ok ? 'g2' : 'g0'); $('oAns').hidden = true; $('oNav').hidden = false; drawSt('oSt', S.om); };
+function odds() {
+  seg('oSeg', S.om); $('oNav').hidden = true; drawSt('oSt', S.om);
+  if (S.om === 'outs') { const t = P.outsTask(P.pick([3, 4])), n = t.outs.length, o = opts(n, [4, 6, 8, 9, 12, 15]), b = grp('Board', t.board) + grp('Deine Hand', t.hole); felt(b); msg('oMsg', 'Wie viele Outs hast du?', 'Zähle die Karten, die dir als Nächstes eine Straße oder einen Flush bringen.');
+    ask('oAns', o, o.indexOf(n), ok => { felt(`<div class="pair">${b}</div>` + outV(t)); oEnd(ok, ok ? 'Richtig' : `Es sind ${n} Outs`, `${outTxt(t)}.${t.fl && t.st ? ' Karten, die beides schaffen, zählen nur einmal.' : ''} Auf der nächsten Karte triffst du zu ${pc(P.hit(n, t.board.length))}. Faustregel: ${n} × 2 = ${n * 2} %.`); }); }
+  else if (S.om === 'preis') { const t = P.priceTask(), r = Math.round(t.req * 100), o = opts(r, [12, 17, 20, 25, 29, 33, 38, 43, 50].filter(x => Math.abs(x - r) > 3)); felt(potV(t.pot, t.bet)); msg('oMsg', 'Wie oft musst du gewinnen?', `Im Pot lagen ${nf(t.pot)}, dann setzt der Gegner ${nf(t.bet)}. Ab welcher Gewinnchance lohnt sich der Call?`);
+    ask('oAns', o.map(x => x + ' %'), o.indexOf(r), ok => oEnd(ok, ok ? 'Richtig' : `Es sind rund ${r} %`, `Du zahlst ${nf(t.bet)}. Nach deinem Call liegen ${nf(t.pot)} + ${nf(t.bet)} + ${nf(t.bet)} = ${nf(t.pot + 2 * t.bet)} im Pot. ${nf(t.bet)} : ${nf(t.pot + 2 * t.bet)} = ${pc(t.req)}.`)); }
+  else { const t = P.callTask(), n = t.outs.length, k = t.two ? 4 : 2, b = `<div class="pair">${grp('Board', t.board)}${grp('Deine Hand', t.hole)}</div>`, p = `<div class="big" style="font-size:28px">${nf(t.pot)} im Pot, Einsatz ${nf(t.bet)}</div>`; felt(b + p); msg('oMsg', t.two ? 'Der Gegner ist all-in. Call?' : 'Der Gegner setzt. Call?', `Du brauchst Straße oder Flush, um zu gewinnen. ${t.two ? 'Es kommen noch zwei Karten.' : 'Es kommt nur noch eine Karte, danach wird nicht mehr gesetzt.'}`);
+    ask('oAns', ['Fold', 'Call'], t.call ? 1 : 0, ok => oEnd(ok, (ok ? 'Richtig: ' : 'Besser: ') + (t.call ? 'Call' : 'Fold'), `${n} Outs (${outTxt(t)}): grob ${n} × ${k} = ${n * k} %, genau ${pc(t.eq)}. Nötig sind ${nf(t.bet)} : ${nf(t.pot + 2 * t.bet)} = ${pc(t.req)}.`)); }
+}
+$('oSeg').onclick = e => { const m = e.target.dataset.m; if (m) { S.om = m; save(); odds(); } }; $('oNext').onclick = odds;
+
+// ---------- Tisch: Platz 0 bist du ----------
+const NAME = ['Du', 'Frieda', 'Kemal', 'Ute', 'Marek', 'Lin'], MIX = { leicht: ['klebt', 'eng', 'klebt', 'solide', 'klebt'], mix: ['eng', 'klebt', 'solide', 'wild', 'eng'], hart: ['solide', 'wild', 'solide', 'eng', 'solide'] }, sty = i => MIX[S.opp][i - 1], XY = [[50, 80], [13, 62], [15, 25], [50, 13], [85, 25], [87, 62]], BX = [[50, 60], [31, 55], [32, 30], [50, 28], [68, 30], [69, 55]], STR = ['Vor dem Flop', 'Flop', 'Turn', 'River'], NEU = 2000;
+let H = null, run = 0, fast = false, dec = [], hint = null, pend = null, blind = [], tipped = false;
+const stacks = () => { if (!Array.isArray(S.stk) || S.stk.length !== 6) S.stk = Array(6).fill(NEU); return S.stk; };
+function drawT() {
+  if (S.tab !== 'tisch' || !H) return; const r = H.res, show = r?.show, w = r ? r.pay.map((x, i) => x > 0 && r.pots.some(p => !p.back && p.win.includes(i))) : [], b5 = show ? new Set(r.pay.flatMap((_, i) => w[i] ? P.best5([...H.hole[i], ...H.board]) : [])) : null, k = c => b5?.has(c) ? 'win' : '';
+  let h = ''; for (let i = 0; i < 6; i++) { const see = i === 0 || show && !H.fold[i], out = H.fold[i];
+    h += `<div class="seat${i ? '' : ' me'}${H.turn === i ? ' on' : ''}${out ? ' out' : ''}${w[i] ? ' won' : ''}" style="left:${XY[i][0]}%;top:${XY[i][1]}%"><div class="cs">${out && i ? '' : H.hole[i].map(c => C(see ? c : -1, show ? k(c) : '')).join('')}</div><div class="plate">${NAME[i]} ${H.pos[i]}<span>${nf(H.stack[i])}</span>${H.btn === i ? '<b class="btnd" title="Button">D</b>' : ''}</div><span class="say">${show && !H.fold[i] ? P.CAT[P.catOf(r.sc[i])] : w[i] ? '+' + nf(r.net[i]) : H.last[i] || (i && S.art && !H.street ? P.STY[sty(i)].n : '')}</span></div>`; if (H.bet[i] && !r) h += `<span class="wette" style="left:${BX[i][0]}%;top:${BX[i][1]}%">${nf(H.bet[i])}</span>`; }
+  h += `<div class="mitte">Pot ${nf(H.pot)}<div class="cs">${[0, 1, 2, 3, 4].map(i => C(H.board[i], k(H.board[i]))).join('')}</div></div>`; felt(`<div class="tbl">${h}</div>`);
+}
+const handTxt = () => H.board.length ? 'Du hast ' + P.handName(P.evalN([...H.hole[0], ...H.board])) + '.' : `Du hast ${P.key(...H.hole[0])} auf der Position ${P.POSN[H.pos[0]]}.`;
+let to = 0;
+function setTo(x) { to = Math.max(H.minTo(0), Math.min(Math.round(x), H.maxTo(0))); if (H.maxTo(0) - to < 10) to = H.maxTo(0); $('tRng').value = to; $('aR').textContent = to === H.maxTo(0) ? `All-in ${nf(to)}` : H.max ? `Auf ${nf(to)} erhöhen` : `${nf(to)} setzen`; }
+function ui() {
+  if (S.tab !== 'tisch' || !H) return; const me = !H.over && H.turn === 0, can = me && H.canRaise(0); $('tAct').hidden = !me; $('tBet').hidden = !can; $('tNav').hidden = !H.over; $('tHint').hidden = !me; $('tSkip').hidden = H.over || !H.fold[0]; $('aR').hidden = !can;
+  if (me) { const tc = H.toCall(0), pot = H.pot; $('aF').disabled = false; $('aC').textContent = tc ? `${nf(tc)} mitgehen` : 'Check'; 
+    if (can) { const pr = H.street ? [['½ Pot', .5], ['¾ Pot', .75], ['Pot', 1]].map(([n, f]) => [n, H.max + (pot + tc) * f]) : [2.5, 3, 4].map(f => [f.toLocaleString('de-DE') + '×', H.max * f]); pr.push(['All-in', H.maxTo(0)]); $('tPre').innerHTML = pr.map(([n, v]) => `<button data-v="${v}">${n}</button>`).join(''); const g = $('tRng'); g.min = H.minTo(0); g.max = H.maxTo(0); g.step = 5; setTo(pr[H.street ? 0 : 1][1]); }
+    if (hint) msg('tMsg', 'Tipp: ' + (hint.a === 'f' ? 'Passen' : hint.a === 'c' ? tc ? 'Mitgehen' : 'Checken' : H.max ? 'Erhöhen' : 'Setzen'), hint.why); else msg('tMsg', 'Du bist dran', handTxt() + (tc ? ` Du brauchst mindestens ${pc(tc / (pot + tc))} Gewinnchance für den Call.` : ' Weiterspielen kostet dich gerade nichts.')); }
+  else if (!H.over) msg('tMsg', H.fold[0] ? 'Du hast gepasst' : `${NAME[H.turn]} überlegt`, H.fold[0] ? 'Schau zu, was die anderen zeigen.' : handTxt());
+}
+async function loop(id) {
+  while (id === run && !H.over && H.turn !== 0) { drawT(); ui(); await wait(fast ? 0 : +S.tempo * (H.fold[0] ? .6 : 1)); if (id !== run || S.tab !== 'tisch') return; const s = H.street, [a, x] = P.bot(H, sty(H.turn)); H.act(a, x); if (H.street !== s && !fast) { drawT(); await wait(+S.tempo * .8); if (id !== run) return; } }
+  if (id !== run) return; if (H.over) end(); drawT(); ui();
+}
+function deal() {
+  run++; const st = stacks(); for (let i = 0; i < 6; i++) if (st[i] < 40 || i && st[i] > 5 * NEU) { if (!i) S.buy += NEU - st[0]; st[i] = NEU; }
+  S.btn = (S.btn + 1) % 6; save(); H = new P.Hand(st, S.btn); dec = []; hint = null; fast = false; loop(run);
+}
+function mine(a, x) { if (!H || H.over || H.turn !== 0) return; const tc = H.toCall(0), ad = hint || P.advise(H, 0), j = P.judge(ad, a, tc), s = H.street, n = a === 'f' ? 'Gepasst' : a === 'c' ? tc ? `${nf(tc)} mitgegangen` : 'Gecheckt' : (H.max ? 'Erhöht auf ' : 'Gesetzt: ') + nf(x); dec.push({ s, n, ...j, b: H.board.slice(), tip: !!hint }); hint = null; H.act(a, x); loop(run); }
+function end() {
+  if (H.done) return; H.done = true; S.stk = H.stack.slice(); S.hands++; for (const d of dec) if (!d.tip) S.g[d.g]++; save();
+  const r = H.res, n = r.net[0], mp = r.pots.filter(p => !p.back), w = [...new Set(mp.flatMap(p => p.win))], bad = dec.filter(d => !d.g).length, ok = dec.length && !bad;
+  const wt = w.map(i => (i ? `${NAME[i]} gewinnt` : 'Du gewinnst') + (r.show ? ` mit ${P.handName(r.sc[i])}` : ', alle anderen haben gepasst')).join('. ') + '.';
+  msg('tMsg', n > 0 ? `Du gewinnst ${nf(n)} Chips` : n < 0 ? `Du verlierst ${nf(-n)} Chips` : 'Kein Verlust für dich', wt + (bad ? ` ${bad === 1 ? 'Eine deiner Entscheidungen war' : bad + ' deiner Entscheidungen waren'} nicht gut, schau in die Auswertung.` : ok ? (n < 0 ? ' Deine Entscheidungen waren trotzdem in Ordnung.' : ' Deine Entscheidungen waren in Ordnung.') : ''));
+  $('tRev').disabled = !dec.length; $('tRev').textContent = 'Auswertung';
+}
+$('aF').onclick = () => mine('f'); $('aC').onclick = () => mine('c'); $('aR').onclick = () => mine('r', to); $('tNew').onclick = deal; $('tRng').oninput = e => setTo(+e.target.value); $('tPre').onclick = e => { const v = e.target.dataset.v; if (v) setTo(+v); };
+$('tHint').onclick = () => { hint = P.advise(H, 0); ui(); }; $('tSkip').onclick = () => { fast = true; };
+$('tRev').onclick = () => { $('rL').innerHTML = dec.map(d => `<li><b>${STR[d.s]}: ${d.n}</b><b class="g${d.g}">${['Fehler', 'Vertretbar', 'Gut'][d.g]}${d.tip ? ' (mit Tipp)' : ''}</b>${d.t}</li>`).join(''); $('dA').showModal(); };
+const stat = () => { const t = S.g[0] + S.g[1] + S.g[2], net = stacks()[0] - NEU - S.buy; $('oN').innerHTML = `<div><b>${nf(S.hands)}</b>Hände</div><div><b>${t ? Math.round((S.g[1] + S.g[2]) / t * 100) + ' %' : '–'}</b>gute Entscheidungen</div><div><b>${net > 0 ? '+' : net < 0 ? '−' : ''}${nf(Math.abs(net))}</b>Chips</div>`; $('oL').innerHTML = S.art ? [1, 2, 3, 4, 5].map(i => `<li style="padding:6px 0"><b>${NAME[i]}: ${P.STY[sty(i)].n}</b><br><span class="mute">${P.STY[sty(i)].d}</span></li>`).join('') : ''; };
+$('tOpt').onclick = () => { $('oG').value = S.opp; $('oT').value = S.tempo; $('oV').value = S.vier; $('oS').value = S.art; stat(); $('dO').showModal(); };
+$('oG').onchange = e => { S.opp = e.target.value; save(); stat(); drawT(); }; $('oT').onchange = e => { S.tempo = +e.target.value; save(); }; $('oV').onchange = e => { S.vier = +e.target.value; document.body.classList.toggle('vier', !!S.vier); save(); }; $('oS').onchange = e => { S.art = +e.target.value; save(); stat(); drawT(); };
+$('oReset').onclick = () => { S.stk = Array(6).fill(NEU); S.buy = 0; save(); $('dO').close(); deal(); };
+const tisch = () => { if (!H) deal(); else { drawT(); if (H.over) { $('tAct').hidden = $('tBet').hidden = $('tHint').hidden = $('tSkip').hidden = true; $('tNav').hidden = false; } else loop(++run); } };
+
+// ---------- Reiter ----------
+const TABS = { lernen, start, odds, tisch };
+function go(t) { S.tab = TABS[t] ? t : 'lernen'; save(); for (const k in TABS) $(k).hidden = k !== S.tab; for (const b of document.querySelectorAll('nav button')) b.dataset.tab === S.tab ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); TABS[S.tab](); $('panel').scrollTop = 0; }
+document.querySelector('nav').onclick = e => { const t = e.target.dataset.tab; if (t && t !== S.tab) go(t); };
+for (const d of document.querySelectorAll('dialog')) d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-x]')) d.close(); });
+document.body.classList.toggle('vier', !!S.vier); go(S.tab);
+if (navigator.serviceWorker && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script></body></html>
