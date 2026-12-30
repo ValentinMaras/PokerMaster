@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8">
 <title>PokerMaster</title>
-<meta name="description" content="Texas Hold'em lernen: Lektionen, Starthände, Outs und Pot Odds und ein Tisch mit fünf Computergegnern.">
+<meta name="description" content="Texas Hold'em lernen: Lektionen, Starthände, Outs und Pot Odds, Szenarien und ein Tisch mit fünf Computergegnern.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#4a1f1a">
@@ -26,7 +26,7 @@ h2,p{margin:0}h2{font-weight:700;font-size:21px;line-height:1.15}:focus-visible{
 #app{height:100dvh;display:flex;flex-direction:column}
 #stage{position:sticky;top:0;z-index:1;flex:1 1 54%;min-height:210px;background:var(--rail);color:var(--cream);display:flex;flex-direction:column;padding:0 8px 8px}
 nav{flex:none;display:flex;justify-content:space-between;max-width:520px;width:100%;margin:0 auto}
-nav button{background:none;border:0;border-bottom:3px solid transparent;border-radius:0;padding:0 8px;color:#e9cfc0}nav button[aria-current=page]{color:#fff;border-color:var(--gold)}
+nav button{background:none;border:0;border-bottom:3px solid transparent;border-radius:0;padding:0 clamp(2px,1vw,8px);color:#e9cfc0;font-size:clamp(15px,4.2vw,17px)}nav button[aria-current=page]{color:#fff;border-color:var(--gold)}
 #felt{position:relative;flex:1;min-height:0;border-radius:18px;background:radial-gradient(ellipse at 50% 38%,#1c7a4e,var(--felt) 55%,var(--felt2));box-shadow:inset 0 0 0 3px #7a3a2c,inset 0 4px 14px #0007;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:12px}
 #panel{flex:0 1 auto;max-height:66%;overflow:auto;width:100%;max-width:640px;margin:0 auto;padding:12px 14px 14px;display:flex;flex-direction:column;gap:10px}
 section{display:contents}section[hidden]{display:none!important}
@@ -50,14 +50,19 @@ section{display:contents}section[hidden]{display:none!important}
 .rgw{flex:1;min-height:0;width:100%;display:flex;justify-content:center;align-items:center;container-type:size}.rgw .rg{width:min(100cqw,100cqh);height:min(100cqw,100cqh)}.lg{display:flex;gap:14px;font-size:15px;font-weight:500}.lg b{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}.lg .f{background:#0a3b24}#dR .lg .f{background:var(--soft);outline:1px solid var(--line)}
 </style>
 <div id="app">
-<div id="stage"><nav aria-label="Bereiche"><button data-tab="lernen">Lernen</button><button data-tab="start">Starthände</button><button data-tab="odds">Odds</button><button data-tab="tisch">Tisch</button></nav><div id="felt"></div></div>
+<div id="stage"><nav aria-label="Bereiche"><button data-tab="heute">Heute</button><button data-tab="lernen">Lernen</button><button data-tab="start">Starthände</button><button data-tab="odds">Odds</button><button data-tab="szenen">Szenarien</button><button data-tab="tisch">Tisch</button></nav><div id="felt"></div></div>
 <main id="panel">
-<section id="lernen"><div class="seg" id="lSeg"><button data-m="kurs">Lektionen</button><button data-m="duell">Welche Hand gewinnt?</button></div><div class="msg" id="lMsg" aria-live="polite"></div><div class="ans" id="lAns"></div><div class="row" id="lNav"><button class="btn" id="lList">Übersicht</button><button class="btn" id="lBack">Zurück</button><button class="btn p" id="lNext">Weiter</button></div><div class="st" id="lSt"></div></section>
+<section id="heute" hidden><div class="msg" id="hMsg"></div><ul class="list" id="hL"></ul><button class="btn p" id="hGo"></button></section>
+<section id="lernen" hidden><div class="seg" id="lSeg"><button data-m="kurs">Lektionen</button><button data-m="duell">Welche Hand gewinnt?</button></div><div class="msg" id="lMsg" aria-live="polite"></div><div class="ans" id="lAns"></div><div class="row" id="lNav"><button class="btn" id="lList">Übersicht</button><button class="btn" id="lBack">Zurück</button><button class="btn p" id="lNext">Weiter</button></div><div class="st" id="lSt"></div></section>
 <section id="start" hidden><div class="seg" id="sSeg"><button data-m="open">Als Erster</button><button data-m="vs">Nach Erhöhung</button><button data-m="all">Gemischt</button></div><div class="msg" id="sMsg" aria-live="polite"></div><div class="ans q" id="sAns"></div><div class="row" id="sNav"><button class="btn" id="sTab">Tabellen</button><button class="btn p" id="sNext">Nächste Hand</button></div><div class="st" id="sSt"></div></section>
 <section id="odds" hidden><div class="seg" id="oSeg"><button data-m="outs">Outs</button><button data-m="preis">Pot Odds</button><button data-m="call">Call oder Fold</button></div><div class="msg" id="oMsg" aria-live="polite"></div><div class="ans q" id="oAns"></div><div class="row" id="oNav"><button class="btn p" id="oNext">Nächste Aufgabe</button></div><div class="st" id="oSt"></div></section>
+<section id="szenen" hidden><div class="msg" id="zMsg" aria-live="polite"></div><div class="ans q" id="zAns"></div><div id="zEv"></div><div class="row" id="zNav"><button class="btn p" id="zNext">Nächstes Szenario</button></div><div class="st" id="zSt"></div></section>
 <section id="tisch" hidden><div class="msg" id="tMsg" aria-live="polite"></div><div id="tBet"><div class="seg" id="tPre"></div><input type="range" id="tRng" aria-label="Höhe des Einsatzes"></div><div class="row" id="tAct"><button class="btn" id="aF">Passen</button><button class="btn" id="aC">Check</button><button class="btn p" id="aR">Setzen</button></div><div class="row" id="tNav"><button class="btn" id="tRev">Auswertung</button><button class="btn p" id="tNew">Nächste Hand</button></div><div class="row" id="tSub"><button class="btn" id="tHint">Tipp</button><button class="btn" id="tSkip">Schnell zu Ende</button><button class="btn" id="tOpt">Tisch und Statistik</button></div></section>
 </main></div>
 <style>
+.tag{font-weight:700;font-size:30px;line-height:1.1;text-align:center}.tag small{display:block;font-size:18px;font-weight:500;margin-top:4px}.wo{display:flex;gap:clamp(6px,2vw,14px);text-align:center;font-weight:500;font-size:15px}.wo i{display:block;width:clamp(36px,10vw,50px);aspect-ratio:1;border-radius:50%;margin-bottom:4px;border:3px dashed #ffffff50}.wo .y i{background:radial-gradient(circle,#a81826 0 38%,#fff8ea 39% 46%,#c8202f 47%);border:5px dashed #fff8ea;box-shadow:0 3px 6px #0007}.wo .n{font-weight:700;color:var(--gold)}
+#hL li.ok{color:var(--mute)}#hL li.ok span{text-decoration:line-through}#hL button{min-height:44px;padding:4px 2px}#app[data-tab=heute] #stage{min-height:190px}#app[data-tab=heute] #panel,#app[data-tab=szenen] #panel{max-height:78%}@media(max-height:700px) and (orientation:portrait){#app[data-tab=heute] #hMsg p{display:none}#app[data-tab=szenen] .c{--w:38px}#app[data-tab=szenen] #felt{gap:5px;padding:6px}#app[data-tab=szenen] #panel{gap:6px}#zMsg p{font-size:16px;line-height:1.3}#zEv{gap:3px;font-size:15px}.tag{font-size:26px}}#hGo{min-height:50px}
+#zEv{display:grid;gap:6px;font-size:16px}#zEv .z{display:grid;grid-template-columns:minmax(0,9.5em) 1fr 3.4em;gap:8px;align-items:center}#zEv .z b{text-align:right;font-variant-numeric:tabular-nums}#zEv .z i{height:12px;border-radius:3px;background:var(--mute);min-width:3px}#zEv .z.best{font-weight:700}#zEv .z.best i{background:var(--good)}#zEv .z.neg i{background:var(--bad)}
 #tBet{display:flex;flex-direction:column;gap:4px}#tRng{width:100%;height:32px;margin:0;accent-color:var(--act)}
 .tbl{position:absolute;inset:0}.seat{position:absolute;transform:translate(-50%,-50%);width:92px;text-align:center;font-size:14px;line-height:1.15}.seat .cs{flex-wrap:nowrap;gap:2px;margin-bottom:-7px;min-height:39px}.seat .c{--w:28px}
 .plate{position:relative;white-space:nowrap;background:#26100d;border:1.5px solid #ffffff2e;border-radius:8px;padding:3px 4px;font-weight:600}.plate span{display:block;font-weight:500;font-variant-numeric:tabular-nums;color:#f3d9b8}.seat.on .plate{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold)}.seat.out{opacity:.5}.seat.won .plate{background:var(--gold);color:#2a1405}.seat.won .plate span{color:#2a1405}
@@ -84,12 +89,12 @@ label{font-size:15px;color:var(--mute)}select{display:block;width:100%;margin-to
 <dialog id="dL" aria-labelledby="dLh"><header><h2 id="dLh">Lektionen</h2><button class="btn" data-x>Schließen</button></header><ul class="list" id="kL"></ul></dialog>
 <dialog id="dR" aria-labelledby="dRh"><header><h2 id="dRh">Starthände</h2><button class="btn" data-x>Schließen</button></header><label>Situation<select id="rSel"></select></label><div class="rgw" id="rG"></div><div class="lg" id="rLg"></div><p class="mute">Richtwerte für sechs Spieler mit rund 100 Big Blinds, keine exakte Lösung. Oben rechts stehen Hände in gleicher Farbe (s), unten links verschiedene Farben (o). T ist die Zehn.</p></dialog>
 <dialog id="dA" aria-labelledby="dAh"><header><h2 id="dAh">Auswertung</h2><button class="btn" data-x>Schließen</button></header><ul class="list" id="rL"></ul><p class="mute">Der Trainer schätzt die Karten der Gegner nur aus ihren sichtbaren Aktionen. Knappe Fälle können auch anders richtig sein.</p></dialog>
-<dialog id="dO" aria-labelledby="dOh"><header><h2 id="dOh">Tisch und Statistik</h2><button class="btn" data-x>Fertig</button></header><div class="nums" id="oN"></div><div class="two"><label>Gegner<select id="oG"><option value="leicht">Leicht</option><option value="mix">Gemischt</option><option value="hart">Schwer</option></select></label><label>Tempo<select id="oT"><option value="900">Ruhig</option><option value="450">Normal</option><option value="120">Schnell</option></select></label><label>Farben der Karten<select id="oV"><option value="0">Rot und Schwarz</option><option value="1">Vier Farben</option></select></label><label>Art der Gegner<select id="oS"><option value="1">Anzeigen</option><option value="0">Verbergen</option></select></label></div><ul class="list" id="oL"></ul><button class="btn" id="oReset">Stapel auf 2.000 zurücksetzen</button><p class="mute">Gespielt wird mit Spielchips. Dein Stand liegt in diesem Browser. Version 0.1.0</p></dialog>
-<script src="engine.js"></script><script src="kurs.js"></script>
+<dialog id="dO" aria-labelledby="dOh"><header><h2 id="dOh">Tisch und Statistik</h2><button class="btn" data-x>Fertig</button></header><div class="nums" id="oN"></div><div class="two"><label>Gegner<select id="oG"><option value="leicht">Leicht</option><option value="mix">Gemischt</option><option value="hart">Schwer</option></select></label><label>Tempo<select id="oT"><option value="900">Ruhig</option><option value="450">Normal</option><option value="120">Schnell</option></select></label><label>Farben der Karten<select id="oV"><option value="0">Rot und Schwarz</option><option value="1">Vier Farben</option></select></label><label>Art der Gegner<select id="oS"><option value="1">Anzeigen</option><option value="0">Verbergen</option></select></label></div><ul class="list" id="oL"></ul><button class="btn" id="oReset">Stapel auf 2.000 zurücksetzen</button><p class="mute">Gespielt wird mit Spielchips. Dein Stand liegt in diesem Browser. Version 0.2.0</p></dialog>
+<script src="engine.js"></script><script src="kurs.js"></script><script src="szenen.js"></script>
 <script>
 {
 const $ = i => document.getElementById(i), P = Poker, wait = ms => new Promise(r => setTimeout(r, ms)), nf = x => Math.round(x).toLocaleString('de-DE'), pc = x => (x * 100).toLocaleString('de-DE', { maximumFractionDigits: 1 }) + ' %';
-let S = { tab: 'lernen', kurs: {}, les: null, lm: 'kurs', sm: 'open', om: 'outs', st: {}, stk: null, btn: 5, buy: 0, hands: 0, g: [0, 0, 0], opp: 'leicht', tempo: 450, vier: 0, art: 1 };
+let S = { tab: 'heute', heute: null, tage: [], rev: {}, sz: {}, kurs: {}, les: null, lm: 'kurs', sm: 'open', om: 'outs', st: {}, stk: null, btn: 5, buy: 0, hands: 0, g: [0, 0, 0], opp: 'leicht', tempo: 450, vier: 0, art: 1 };
 try { S = { ...S, ...JSON.parse(localStorage.getItem('poker') || '{}') }; } catch {}
 const save = () => { try { localStorage.setItem('poker', JSON.stringify(S)); } catch {} };
 const FN = ['Pik', 'Herz', 'Karo', 'Kreuz'], RN = r => r === 8 ? '10' : P.R[r];
@@ -109,12 +114,55 @@ const score = (k, ok) => { const s = S.st[k] ||= { n: 0, ok: 0, s: 0, b: 0 }; s.
 const drawSt = (id, k) => { const s = S.st[k]; $(id).innerHTML = s?.n ? `<span>${s.ok} von ${s.n} richtig</span><span>Serie ${s.s}, beste ${s.b}</span>` : '<span>Noch keine Aufgabe gelöst</span>'; };
 const seg = (id, v) => { for (const b of $(id).children) b.setAttribute('aria-pressed', b.dataset.m === v); };
 
+// ---------- Heute: Tagesplan und Wiederholungen ----------
+const tagNr = (d = new Date()) => Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5), IV = [1, 3, 7]; // Abstände in Tagen
+let rv = null, gef = false; // laufende Wiederholung; ob man von „Heute“ aus geführt wird
+const due = () => Object.keys(S.rev).filter(k => S.rev[k].u <= tagNr()).sort((a, b) => S.rev[a].u - S.rev[b].u);
+function plan() { const d = tagNr(); if (S.heute?.d !== d) { const alle = KURS.every((_, i) => S.kurs[i]); S.heute = { d, soll: { rev: Math.min(5, due().length), lek: alle ? 0 : 1, duell: alle ? 3 : 0, start: 4, odds: 3, szen: 3 }, ist: {} }; save(); } return S.heute; }
+const fertig = k => { const h = plan(); return (h.ist[k] || 0) >= (h.soll[k] || 0); }, POSTEN = { rev: 'Fehler wiederholen', lek: 'Eine neue Lektion', duell: 'Welche Hand gewinnt?', start: 'Starthände', odds: 'Outs und Pot Odds', szen: 'Szenarien' };
+const offen = () => Object.keys(POSTEN).filter(k => !fertig(k));
+// Nach jeder Antwort: zählen, Fehler merken, Wiederholung weiterschieben
+function erledigt(k, ok, key, data) {
+  const h = plan(), n = tagNr(); h.ist[rv ? 'rev' : k] = (h.ist[rv ? 'rev' : k] || 0) + 1;
+  if (rv) { const e = S.rev[rv]; if (e) { e.i = ok ? e.i + 1 : 0; if (e.i >= IV.length) delete S.rev[rv]; else e.u = n + IV[e.i]; } }
+  else if (key && !ok) { S.rev[key] = { k, d: data, i: 0, u: n + 1 }; const a = Object.keys(S.rev); if (a.length > 80) delete S.rev[a[0]]; }
+  if (!offen().length && !S.tage.includes(n)) S.tage = [...S.tage, n].slice(-400); save();
+}
+const zurueck = k => rv ? fertig('rev') || !due().length : gef && fertig(k), nx = (id, k, t) => { $(id).textContent = zurueck(k) ? 'Zurück zu Heute' : rv ? 'Nächste Wiederholung' : t; };
+const weiter = (k, f) => { if (zurueck(k)) return go('heute'); if (rv) return wdh(); f(); };
+function wdh() { const k = due()[0]; if (!k) return go('heute'); const e = S.rev[k]; rv = k; if (e.k === 'odds') S.om = e.d.m; go(e.k === 'szen' ? 'szenen' : e.k, () => e.k === 'szen' ? szene(e.d) : e.k === 'odds' ? odds(e.d.t) : start(e.d)); }
+function starte(k) { gef = true; rv = null; if (k === 'rev') return wdh(); if (k === 'lek') { S.lm = 'kurs'; S.les = firstOpen(); step = 0; } if (k === 'duell') S.lm = 'duell'; if (k === 'start') S.sm = 'all'; go({ lek: 'lernen', duell: 'lernen', start: 'start', odds: 'odds', szen: 'szenen' }[k]); }
+function heute() {
+  gef = false; rv = null; const h = plan(), n = h.d, o = offen(), ks = Object.keys(POSTEN).filter(k => h.soll[k]); let se = 0; for (let i = S.tage.includes(n) ? n : n - 1; S.tage.includes(i); i--) se++;
+  const wo = [6, 5, 4, 3, 2, 1, 0].map(x => { const d = new Date(); d.setDate(d.getDate() - x); return `<div class="${S.tage.includes(n - x) ? 'y' : ''}${x ? '' : ' n'}"><i></i>${d.toLocaleDateString('de-DE', { weekday: 'short' })}</div>`; }).join('');
+  felt(`<div class="tag">${new Date().toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })}<small>${se > 1 ? `${se} Tage in Folge trainiert` : se ? 'Ein guter Anfang' : 'Hol dir den ersten Chip der Woche'}</small></div><div class="wo" role="img" aria-label="Trainingstage der letzten sieben Tage">${wo}</div>`);
+  msg('hMsg', o.length ? 'Dein Training für heute' : 'Geschafft für heute', o.length ? 'Kurze Einheiten bringen mehr als eine lange. Fehler kommen in den nächsten Tagen wieder.' : 'Morgen geht es weiter. Wenn du noch Lust hast, setz dich an den Tisch.', o.length ? '' : 'g2');
+  $('hL').innerHTML = ks.map(k => { const f = fertig(k); return `<li class="${f ? 'ok' : ''}"><button data-k="${k}"><span>${POSTEN[k]}</span><small class="${f ? 'ok' : ''}">${f ? 'Erledigt' : `${h.ist[k] || 0} von ${h.soll[k]}`}</small></button></li>`; }).join('');
+  $('hGo').textContent = !o.length ? 'An den Tisch' : o.length < ks.length || Object.keys(h.ist).length ? 'Weiter trainieren' : 'Training starten';
+}
+$('hGo').onclick = () => { const o = offen(); o.length ? starte(o[0]) : go('tisch'); }; $('hL').onclick = e => { const b = e.target.closest('button'); if (b) { const k = b.dataset.k; k === 'rev' && !due().length ? 0 : k === 'lek' && KURS.every((_, i) => S.kurs[i]) ? go('lernen') : starte(k); } };
+
+// ---------- Szenarien ----------
+const TYPN = { klebt: 'geht fast alles mit', eng: 'vorsichtig', wild: 'aggressiv', paar: 'zahlt mit jedem Paar' }, THN = { wert: 'Starke Hände bezahlen lassen', draw: 'Draws und Preis', bluff: 'Bluffen oder nicht', fold: 'Gute Hände loslassen', fang: 'Bluffs bezahlen', klein: 'Den Pot klein halten', genau: 'Genau hinschauen' }; let lastSz = '';
+function szene(id) {
+  let z = SZENEN.find(x => x.id === id); if (!z) { const n = Math.min(...SZENEN.map(x => S.sz[x.id]?.n || 0)); z = P.pick(SZENEN.filter(x => (S.sz[x.id]?.n || 0) === n && x.id !== lastSz)) || P.pick(SZENEN); } lastSz = z.id;
+  const f = P.shuffle([0, 1, 2, 3]), c = x => P.cards(x).map(q => (q >> 2) * 4 + f[q & 3]); // Farben tauschen, damit man nicht das Bild auswendig lernt
+  felt(`<div style="font-weight:500;text-align:center">Du ${z.p} gegen ${z.g}${TYPN[z.typ] ? ', ' + TYPN[z.typ] : ''}</div>${grp(['Flop', 'Turn', 'River'][z.b.split(' ').length - 3], c(z.b))}${grp('Deine Hand', c(z.h))}<div class="big" style="font-size:26px">${nf(z.P)} im Pot${z.tc ? `, ${nf(z.tc)} zu zahlen` : ''}</div>`);
+  msg('zMsg', 'Was machst du?', z.v); $('zNav').hidden = true; $('zEv').innerHTML = ''; $('zEv').hidden = true; const st = () => { const n = SZENEN.filter(x => S.sz[x.id]?.n).length, s = S.st.szen; $('zSt').innerHTML = `<span>${n} von ${SZENEN.length} Szenarien gesehen</span><span>${s?.n ? `${s.ok} von ${s.n} richtig` : ''}</span>`; }; st();
+  ask('zAns', z.o, z.r, (ok, i) => {
+    const e = S.sz[z.id] ||= { n: 0, ok: 0 }; e.n++; if (ok) e.ok++; score('szen', ok); erledigt('szen', ok, 'z:' + z.id, z.id); msg('zMsg', ok ? 'Richtig' : `Besser: ${z.o[z.r]}`, z.e, ok ? 'g2' : 'g0');
+    const m = Math.max(...z.ev.map(Math.abs)) || 1; $('zEv').innerHTML = `<span class="mute">Geschätzter Wert in Chips${z.tc ? `. Du gewinnst zu rund ${z.eq} %, für den Call nötig sind ${Math.round(z.tc / (z.P + z.tc) * 100)} %` : ''}.</span>` + z.o.map((o, j) => `<div class="z${j === z.r ? ' best' : ''}${z.ev[j] < 0 ? ' neg' : ''}"><span>${o}</span><i style="width:${Math.abs(z.ev[j]) / m * 100}%"></i><b>${z.ev[j] < 0 ? '−' : ''}${nf(Math.abs(z.ev[j]))}</b></div>`).join('');
+    $('zEv').hidden = false; $('zAns').hidden = true; $('zNav').hidden = false; nx('zNext', 'szen', 'Nächstes Szenario'); st(); $('zSt').firstChild.textContent = 'Thema: ' + THN[z.th];
+  });
+}
+$('zNext').onclick = () => weiter('szen', szene);
+
 // ---------- Lernen ----------
 let step = 0;
 const firstOpen = () => { const i = KURS.findIndex((_, i) => !S.kurs[i]); return i < 0 ? 0 : i; };
 function lesson() {
   const L = KURS[S.les ??= firstOpen()], s = L.s[step]; $('lSeg').hidden = false; felt(vis(s.v)); msg('lMsg', s.h, s.t); $('lNav').hidden = false; $('lList').hidden = false; $('lBack').hidden = false; $('lBack').disabled = !step;
-  const last = step === L.s.length - 1; $('lNext').textContent = last ? S.les < KURS.length - 1 ? 'Nächste Lektion' : 'Zum Quiz' : 'Weiter'; $('lNext').disabled = !!s.q; $('lSt').innerHTML = `<span>Lektion ${S.les + 1} von ${KURS.length}: ${L.n}</span><span>${step + 1}/${L.s.length}</span>`;
+  const last = step === L.s.length - 1; $('lNext').textContent = last ? gef ? 'Zurück zu Heute' : S.les < KURS.length - 1 ? 'Nächste Lektion' : 'Zum Quiz' : 'Weiter'; $('lNext').disabled = !!s.q; $('lSt').innerHTML = `<span>Lektion ${S.les + 1} von ${KURS.length}: ${L.n}</span><span>${step + 1}/${L.s.length}</span>`;
   $('lAns').innerHTML = ''; $('lAns').hidden = !s.q; $('lAns').className = 'ans' + (s.q && s.q.a.every(x => x.length < 13) ? ' q' : '');
   if (s.q) { $('lMsg').insertAdjacentHTML('beforeend', '<p><b></b></p>'); $('lMsg').lastChild.firstChild.textContent = s.q.f; $('lNav').hidden = true; $('lSeg').hidden = matchMedia('(max-height:800px)').matches; ask('lAns', s.q.a, s.q.r, ok => { $('lNav').hidden = false; $('lSeg').hidden = false; if (matchMedia('(max-height:800px)').matches) for (const x of $('lAns').children) x.hidden = !x.className; msg('lMsg', ok ? 'Richtig' : 'Nicht ganz', s.q.e, ok ? 'g2' : 'g0'); $('lNext').disabled = false; $('lNext').focus({ preventScroll: true }); }); }
 }
@@ -122,12 +170,12 @@ function duell() {
   $('lSeg').hidden = false;
   const t = P.duel(), n = [P.handName(t.va), P.handName(t.vb)]; const show = f => felt(grp('Board', t.board, f) + `<div class="pair">${grp('Hand A', t.a, f)}${grp('Hand B', t.b, f)}</div>`); show();
   msg('lMsg', 'Welche Hand gewinnt?', 'Es zählen die besten fünf aus sieben Karten.'); $('lNav').hidden = true; $('lAns').className = 'ans q'; drawSt('lSt', 'duell');
-  ask('lAns', ['Hand A', 'Hand B', 'Geteilt'], t.w, ok => { score('duell', ok); const b = new Set(P.best5([...(t.w === 1 ? t.b : t.a), ...t.board])); show(c => b.has(c) ? 'win' : 'dim'); const same = P.catOf(t.va) === P.catOf(t.vb); msg('lMsg', ok ? 'Richtig' : 'Leider nein', `A: ${n[0]}. B: ${n[1]}. ` + (t.w === 2 ? 'Beide besten fünf Karten sind gleich viel wert.' : n[0] === n[1] ? 'Gleiche Hand, hier entscheiden die Beikarten (Kicker).' : same ? 'Gleiche Art von Hand, die höheren Karten gewinnen.' : `${P.CAT[P.catOf(Math.max(t.va, t.vb))]} schlägt ${P.CAT[P.catOf(Math.min(t.va, t.vb))]}.`), ok ? 'g2' : 'g0'); $('lNav').hidden = false; $('lList').hidden = $('lBack').hidden = true; $('lNext').textContent = 'Nächste Hände'; $('lNext').disabled = false; $('lAns').hidden = true; drawSt('lSt', 'duell'); });
+  ask('lAns', ['Hand A', 'Hand B', 'Geteilt'], t.w, ok => { score('duell', ok); erledigt('duell', ok); const b = new Set(P.best5([...(t.w === 1 ? t.b : t.a), ...t.board])); show(c => b.has(c) ? 'win' : 'dim'); const same = P.catOf(t.va) === P.catOf(t.vb); msg('lMsg', ok ? 'Richtig' : 'Leider nein', `A: ${n[0]}. B: ${n[1]}. ` + (t.w === 2 ? 'Beide besten fünf Karten sind gleich viel wert.' : n[0] === n[1] ? 'Gleiche Hand, hier entscheiden die Beikarten (Kicker).' : same ? 'Gleiche Art von Hand, die höheren Karten gewinnen.' : `${P.CAT[P.catOf(Math.max(t.va, t.vb))]} schlägt ${P.CAT[P.catOf(Math.min(t.va, t.vb))]}.`), ok ? 'g2' : 'g0'); $('lNav').hidden = false; $('lList').hidden = $('lBack').hidden = true; nx('lNext', 'duell', 'Nächste Hände'); $('lNext').disabled = false; $('lAns').hidden = true; drawSt('lSt', 'duell'); });
 }
 const lernen = () => { seg('lSeg', S.lm); S.lm === 'kurs' ? lesson() : duell(); };
-$('lSeg').onclick = e => { const m = e.target.dataset.m; if (m) { S.lm = m; save(); lernen(); } };
+$('lSeg').onclick = e => { const m = e.target.dataset.m; if (m) { gef = false; S.lm = m; save(); lernen(); } };
 $('lBack').onclick = () => { step--; lesson(); };
-$('lNext').onclick = () => { if (S.lm === 'duell') return duell(); if (step < KURS[S.les].s.length - 1) step++; else { S.kurs[S.les] = 1; step = 0; if (S.les < KURS.length - 1) S.les++; else S.lm = 'duell'; save(); return lernen(); } lesson(); };
+$('lNext').onclick = () => { if (S.lm === 'duell') return weiter('duell', duell); if (step < KURS[S.les].s.length - 1) step++; else { S.kurs[S.les] = 1; step = 0; const g = gef; erledigt('lek', true); if (S.les < KURS.length - 1) S.les++; else S.lm = 'duell'; save(); return g ? go('heute') : lernen(); } lesson(); };
 $('lList').onclick = () => { $('kL').innerHTML = KURS.map((l, i) => `<li><button data-i="${i}"><span>${i + 1}. ${l.n}</span><small class="${S.kurs[i] ? 'ok' : ''}">${S.kurs[i] ? 'Geschafft' : l.s.length + ' Schritte'}</small></button></li>`).join(''); $('dL').showModal(); };
 $('kL').onclick = e => { const b = e.target.closest('button'); if (b) { S.les = +b.dataset.i; step = 0; save(); $('dL').close(); lesson(); } };
 
@@ -135,33 +183,34 @@ $('kL').onclick = e => { const b = e.target.closest('button'); if (b) { S.les = 
 const SIT = { UTG: ['UTG, du bist zuerst dran', ['UTG'], 'Du sitzt UTG und bist als Erster dran.'], HJ: ['Hijack, vor dir gepasst', ['HJ'], 'Du sitzt im Hijack, vor dir wurde gepasst.'], CO: ['Cutoff, vor dir gepasst', ['CO'], 'Du sitzt im Cutoff, vor dir haben alle gepasst.'], BTN: ['Button, vor dir gepasst', ['BTN'], 'Du sitzt am Button, vor dir haben alle gepasst.'], SB: ['Small Blind, vor dir gepasst', ['SB'], 'Du sitzt im Small Blind, nur der Big Blind ist noch übrig.'],
   vsE: ['Button gegen frühe Erhöhung', ['BTN'], 'Du sitzt am Button. UTG hat auf 2,5 BB erhöht, die anderen haben gepasst.', 'UTG'], vsL: ['Button gegen späte Erhöhung', ['BTN'], 'Du sitzt am Button. Der Cutoff hat auf 2,5 BB erhöht.', 'CO'], bbE: ['Big Blind gegen frühe Erhöhung', ['BB'], 'Du sitzt im Big Blind. UTG hat auf 2,5 BB erhöht, die anderen haben gepasst.', 'UTG'], bbL: ['Big Blind gegen späte Erhöhung', ['BB'], 'Du sitzt im Big Blind. Der Button hat auf 2,5 BB erhöht, der Small Blind hat gepasst.', 'BTN'] };
 const OPEN = ['UTG', 'HJ', 'CO', 'BTN', 'SB'], VS = ['vsE', 'vsL', 'bbE', 'bbL'], AN = { r: 'Erhöhen', c: 'Mitgehen', f: 'Passen' }; let lastCh = 'CO';
-function start() {
-  seg('sSeg', S.sm); const t = P.startTask(S.sm === 'open' ? OPEN : S.sm === 'vs' ? VS : [...OPEN, ...VS]), s = SIT[t.ch], vs = s[3]; lastCh = t.ch;
+const ausKey = k => { const f = P.shuffle([0, 1, 2, 3]), a = P.R.indexOf(k[0]) * 4, b = P.R.indexOf(k[1]) * 4; return [a + f[0], b + (k[2] === 's' ? f[0] : f[1])]; };
+function start(w) {
+  seg('sSeg', S.sm); const t = w ? { ch: w.ch, k: w.k, act: P.chartAct(w.ch, w.k), hole: ausKey(w.k) } : P.startTask(S.sm === 'open' ? OPEN : S.sm === 'vs' ? VS : [...OPEN, ...VS]), s = SIT[t.ch], vs = s[3]; lastCh = t.ch;
   felt(oval(s[1], Cs(t.hole)).replace(new RegExp(`>${vs || '#'}<`), ` title="hat erhöht">${vs}<small style="position:absolute;top:100%;white-space:nowrap;font-size:14px">erhöht</small><`));
   msg('sMsg', `Du hast ${t.k}`, s[2] + (vs ? '' : ' Erhöhst du oder passt du?')); $('sNav').hidden = true; drawSt('sSt', 'start'); const o = vs ? ['f', 'c', 'r'] : ['f', 'r']; $('sAns').hidden = false;
   ask('sAns', o.map(x => AN[x]), o.indexOf(t.act), (ok, i) => {
-    const gr = !ok && P.border(t.ch, t.k, o[i]); score('start', ok); felt(`<div class="rgw">${grid(t.ch, t.k)}</div><div class="lg">${leg(t.ch)}</div>`);
+    const gr = !ok && P.border(t.ch, t.k, o[i]); score('start', ok); erledigt('start', ok || !!gr, `s:${t.ch}:${t.k}`, { ch: t.ch, k: t.k }); nx('sNext', 'start', 'Nächste Hand'); felt(`<div class="rgw">${grid(t.ch, t.k)}</div><div class="lg">${leg(t.ch)}</div>`);
     msg('sMsg', ok ? 'Richtig' : gr ? `Knapp: ${AN[t.act]} ist der Richtwert` : `Besser: ${AN[t.act]}`, (gr ? `${t.k} liegt genau an der Grenze, der Unterschied ist klein. ` : '') + (vs ? `Hier spielst du nur rund ${Math.round(P.CH[t.ch].pct)} % deiner Hände weiter.` : `Von diesem Platz eröffnest du rund ${Math.round(P.CH[t.ch].pct)} % deiner Hände.`), ok ? 'g2' : gr ? 'g1' : 'g0'); $('sAns').hidden = true; $('sNav').hidden = false; drawSt('sSt', 'start');
   });
 }
-$('sSeg').onclick = e => { const m = e.target.dataset.m; if (m) { S.sm = m; save(); start(); } }; $('sNext').onclick = start;
+$('sSeg').onclick = e => { const m = e.target.dataset.m; if (m) { gef = false; rv = null; S.sm = m; save(); start(); } }; $('sNext').onclick = () => weiter('start', start);
 $('rSel').innerHTML = [...OPEN, ...VS].map(c => `<option value="${c}">${SIT[c][0]}</option>`).join(''); const rng = () => { const c = $('rSel').value; $('rG').innerHTML = grid(c); $('rLg').innerHTML = leg(c); }; $('rSel').onchange = rng; $('sTab').onclick = () => { $('rSel').value = lastCh; rng(); $('dR').showModal(); };
 
 // ---------- Outs und Pot Odds ----------
 const opts = (r, all) => { const s = new Set([r]); for (const x of P.shuffle(all.slice())) if (s.size < 4) s.add(x); return [...s].sort((a, b) => a - b); };
 const outTxt = t => [t.fl ? `9 Karten machen den Flush` : '', t.st ? `${t.st} ${t.fl ? 'weitere ' : ''}Karten machen die Straße` : ''].filter(Boolean).join(', ');
 const outV = t => `<div class="grp"><span>Deine ${t.outs.length} Outs</span><div class="cs" style="--k:1">${t.outs.slice().sort((a, b) => (a & 3) - (b & 3) || b - a).map(c => C(c).replace('class="c', 'style="--w:36px" class="c')).join('')}</div></div>`;
-const oEnd = (ok, h, t) => { score(S.om, ok); msg('oMsg', h, t, ok ? 'g2' : 'g0'); $('oAns').hidden = true; $('oNav').hidden = false; drawSt('oSt', S.om); };
-function odds() {
+let oT0 = null; const oEnd = (ok, h, t) => { score(S.om, ok); erledigt('odds', ok, 'o:' + S.om + ':' + (oT0.hole ? oT0.hole.concat(oT0.board).join('.') + ':' : '') + (oT0.pot ? oT0.pot + '/' + oT0.bet : ''), { m: S.om, t: oT0 }); nx('oNext', 'odds', 'Nächste Aufgabe'); msg('oMsg', h, t, ok ? 'g2' : 'g0'); $('oAns').hidden = true; $('oNav').hidden = false; drawSt('oSt', S.om); };
+function odds(w) {
   seg('oSeg', S.om); $('oNav').hidden = true; drawSt('oSt', S.om);
-  if (S.om === 'outs') { const t = P.outsTask(P.pick([3, 4])), n = t.outs.length, o = opts(n, [4, 6, 8, 9, 12, 15]), b = grp('Board', t.board) + grp('Deine Hand', t.hole); felt(b); msg('oMsg', 'Wie viele Outs hast du?', 'Zähle die Karten, die dir als Nächstes eine Straße oder einen Flush bringen.');
+  if (S.om === 'outs') { const t = oT0 = w || P.outsTask(P.pick([3, 4])), n = t.outs.length, o = opts(n, [4, 6, 8, 9, 12, 15]), b = grp('Board', t.board) + grp('Deine Hand', t.hole); felt(b); msg('oMsg', 'Wie viele Outs hast du?', 'Zähle die Karten, die dir als Nächstes eine Straße oder einen Flush bringen.');
     ask('oAns', o, o.indexOf(n), ok => { felt(`<div class="pair">${b}</div>` + outV(t)); oEnd(ok, ok ? 'Richtig' : `Es sind ${n} Outs`, `${outTxt(t)}.${t.fl && t.st ? ' Karten, die beides schaffen, zählen nur einmal.' : ''} Auf der nächsten Karte triffst du zu ${pc(P.hit(n, t.board.length))}. Faustregel: ${n} × 2 = ${n * 2} %.`); }); }
-  else if (S.om === 'preis') { const t = P.priceTask(), r = Math.round(t.req * 100), o = opts(r, [12, 17, 20, 25, 29, 33, 38, 43, 50].filter(x => Math.abs(x - r) > 3)); felt(potV(t.pot, t.bet)); msg('oMsg', 'Wie oft musst du gewinnen?', `Im Pot lagen ${nf(t.pot)}, dann setzt der Gegner ${nf(t.bet)}. Ab welcher Gewinnchance lohnt sich der Call?`);
+  else if (S.om === 'preis') { const t = oT0 = w || P.priceTask(), r = Math.round(t.req * 100), o = opts(r, [12, 17, 20, 25, 29, 33, 38, 43, 50].filter(x => Math.abs(x - r) > 3)); felt(potV(t.pot, t.bet)); msg('oMsg', 'Wie oft musst du gewinnen?', `Im Pot lagen ${nf(t.pot)}, dann setzt der Gegner ${nf(t.bet)}. Ab welcher Gewinnchance lohnt sich der Call?`);
     ask('oAns', o.map(x => x + ' %'), o.indexOf(r), ok => oEnd(ok, ok ? 'Richtig' : `Es sind rund ${r} %`, `Du zahlst ${nf(t.bet)}. Nach deinem Call liegen ${nf(t.pot)} + ${nf(t.bet)} + ${nf(t.bet)} = ${nf(t.pot + 2 * t.bet)} im Pot. ${nf(t.bet)} : ${nf(t.pot + 2 * t.bet)} = ${pc(t.req)}.`)); }
-  else { const t = P.callTask(), n = t.outs.length, k = t.two ? 4 : 2, b = `<div class="pair">${grp('Board', t.board)}${grp('Deine Hand', t.hole)}</div>`, p = `<div class="big" style="font-size:28px">${nf(t.pot)} im Pot, Einsatz ${nf(t.bet)}</div>`; felt(b + p); msg('oMsg', t.two ? 'Der Gegner ist all-in. Call?' : 'Der Gegner setzt. Call?', `Du brauchst Straße oder Flush, um zu gewinnen. ${t.two ? 'Es kommen noch zwei Karten.' : 'Es kommt nur noch eine Karte, danach wird nicht mehr gesetzt.'}`);
+  else { const t = oT0 = w || P.callTask(), n = t.outs.length, k = t.two ? 4 : 2, b = `<div class="pair">${grp('Board', t.board)}${grp('Deine Hand', t.hole)}</div>`, p = `<div class="big" style="font-size:28px">${nf(t.pot)} im Pot, Einsatz ${nf(t.bet)}</div>`; felt(b + p); msg('oMsg', t.two ? 'Der Gegner ist all-in. Call?' : 'Der Gegner setzt. Call?', `Du brauchst Straße oder Flush, um zu gewinnen. ${t.two ? 'Es kommen noch zwei Karten.' : 'Es kommt nur noch eine Karte, danach wird nicht mehr gesetzt.'}`);
     ask('oAns', ['Fold', 'Call'], t.call ? 1 : 0, ok => oEnd(ok, (ok ? 'Richtig: ' : 'Besser: ') + (t.call ? 'Call' : 'Fold'), `${n} Outs (${outTxt(t)}): grob ${n} × ${k} = ${n * k} %, genau ${pc(t.eq)}. Nötig sind ${nf(t.bet)} : ${nf(t.pot + 2 * t.bet)} = ${pc(t.req)}.`)); }
 }
-$('oSeg').onclick = e => { const m = e.target.dataset.m; if (m) { S.om = m; save(); odds(); } }; $('oNext').onclick = odds;
+$('oSeg').onclick = e => { const m = e.target.dataset.m; if (m) { gef = false; rv = null; S.om = m; save(); odds(); } }; $('oNext').onclick = () => weiter('odds', odds);
 
 // ---------- Tisch: Platz 0 bist du ----------
 const NAME = ['Du', 'Frieda', 'Kemal', 'Ute', 'Marek', 'Lin'], MIX = { leicht: ['klebt', 'eng', 'klebt', 'solide', 'klebt'], mix: ['eng', 'klebt', 'solide', 'wild', 'eng'], hart: ['solide', 'wild', 'solide', 'eng', 'solide'] }, sty = i => MIX[S.opp][i - 1], XY = [[50, 80], [13, 62], [15, 25], [50, 13], [85, 25], [87, 62]], BX = [[50, 60], [31, 55], [32, 30], [50, 28], [68, 30], [69, 55]], STR = ['Vor dem Flop', 'Flop', 'Turn', 'River'], NEU = 2000;
@@ -209,9 +258,9 @@ $('oReset').onclick = () => { S.stk = Array(6).fill(NEU); S.buy = 0; save(); $('
 const tisch = () => { if (!H) deal(); else { drawT(); if (H.over) { $('tAct').hidden = $('tBet').hidden = $('tHint').hidden = $('tSkip').hidden = true; $('tNav').hidden = false; } else loop(++run); } };
 
 // ---------- Reiter ----------
-const TABS = { lernen, start, odds, tisch };
-function go(t) { S.tab = TABS[t] ? t : 'lernen'; save(); for (const k in TABS) $(k).hidden = k !== S.tab; for (const b of document.querySelectorAll('nav button')) b.dataset.tab === S.tab ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); TABS[S.tab](); $('panel').scrollTop = 0; }
-document.querySelector('nav').onclick = e => { const t = e.target.dataset.tab; if (t && t !== S.tab) go(t); };
+const TABS = { heute, lernen, start, odds, szenen: szene, tisch };
+function go(t, f) { S.tab = TABS[t] ? t : 'heute'; save(); $('app').dataset.tab = S.tab; for (const k in TABS) $(k).hidden = k !== S.tab; for (const b of document.querySelectorAll('nav button')) b.dataset.tab === S.tab ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); (f || (() => TABS[S.tab]()))(); $('panel').scrollTop = 0; }
+document.querySelector('nav').onclick = e => { const t = e.target.dataset.tab; if (t && (t !== S.tab || gef || rv)) { gef = false; rv = null; go(t); } };
 for (const d of document.querySelectorAll('dialog')) d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-x]')) d.close(); });
 document.body.classList.toggle('vier', !!S.vier); go(S.tab);
 if (navigator.serviceWorker && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
